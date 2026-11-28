@@ -784,6 +784,12 @@ model SiteSettings {
   popupCtaLabelEn String  @default("")
   popupCtaUrl     String?
   popupDelaySec   Int     @default(6)
+  // Tryb przerwy: gdy włączony, publiczna strona pokazuje WYŁĄCZNIE komunikat (nic poza nim nie działa)
+  closedMode      Boolean @default(false)
+  closedTitlePl   String  @default("")
+  closedTitleEn   String  @default("")
+  closedTextPl    String  @default("")
+  closedTextEn    String  @default("")
   // Płatności online
   paymentsEnabled Boolean @default(false)
   paymentProvider String  @default("STRIPE") // STRIPE | P24

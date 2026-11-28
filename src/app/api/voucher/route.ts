@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { closedGuard } from "@/lib/closed";
 
 export async function GET(req: NextRequest) {
+  const closed = await closedGuard();
+  if (closed) return closed;
   const code = (req.nextUrl.searchParams.get("code") || "").trim().toUpperCase();
   if (!code) return NextResponse.json({ valid: false });
   try {

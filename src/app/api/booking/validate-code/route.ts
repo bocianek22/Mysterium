@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { parsePricing, estimatePrice, applyDiscount } from "@/lib/pricing";
+import { closedGuard } from "@/lib/closed";
 
 export const dynamic = "force-dynamic";
 
 const schema = z.object({ code: z.string().min(1), roomId: z.string().min(1), people: z.coerce.number().min(1).max(50) });
 
 export async function POST(req: NextRequest) {
+  const closed = await closedGuard();
+  if (closed) return closed;
   const parsed = schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Nieprawidłowe dane" }, { status: 400 });
   const code = parsed.data.code.trim().toUpperCase();

@@ -83,6 +83,15 @@ type Field = { name: string; label: string; type?: string; help?: string; placeh
 
 const groups: { title: string; fields: Field[] }[] = [
   {
+    title: "🔒 Tryb przerwy (strona zamknięta)",
+    fields: [
+      { name: "closedTitlePl", label: "Nagłówek (PL)", type: "text", placeholder: "Mysterium robi sobie przerwę" },
+      { name: "closedTitleEn", label: "Nagłówek (EN)", type: "text", placeholder: "Mysterium is taking a break" },
+      { name: "closedTextPl", label: "Komunikat (PL)", type: "textarea", placeholder: "Wracamy do Was na wiosnę po przerwie. Do zobaczenia!", help: "Puste pole = tekst domyślny. Nowa linia = nowy wiersz." },
+      { name: "closedTextEn", label: "Komunikat (EN)", type: "textarea", placeholder: "We'll be back in spring after a short break. See you soon!" },
+    ],
+  },
+  {
     title: "Kontakt i strona",
     fields: [
       { name: "logoUrl", label: "Logo (w nawigacji)", type: "image", help: "Wgraj logo — pojawi się w menu na górze strony. Najlepiej PNG na przezroczystym tle." },
@@ -282,6 +291,20 @@ export default function SettingsForm() {
       {groups.map((g) => (
         <div key={g.title} className="mb-8">
           <h2 className="font-serif text-sm tracking-[2px] uppercase mb-4 pb-2" style={{ color: "var(--gold)", borderBottom: "1px solid var(--border)" }}>{g.title}</h2>
+          {g.title.startsWith("🔒 Tryb przerwy") && (
+            <div className="mb-4 p-4 rounded" style={{ background: data.closedMode ? "rgba(127,29,29,.25)" : "rgba(13,27,42,.5)", border: `1px solid ${data.closedMode ? "#ef4444" : "var(--border)"}` }}>
+              <label className="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" checked={!!data.closedMode} onChange={(e) => set("closedMode", e.target.checked)} />
+                <span className="text-sm font-semibold" style={{ color: data.closedMode ? "#fca5a5" : "var(--text)" }}>
+                  {data.closedMode ? "Strona jest ZAMKNIĘTA — odwiedzający widzą tylko komunikat" : "Włącz tryb przerwy (zamknij stronę)"}
+                </span>
+              </label>
+              <p className="text-[12px] mt-2" style={{ color: "var(--muted)" }}>
+                Po zapisaniu publiczna strona pokazuje wyłącznie poniższy komunikat — bez menu, podstron, rezerwacji, formularzy, bonów i newslettera.
+                Ty (zalogowany w panelu) nadal widzisz normalną stronę z czerwoną plakietką. Panel działa bez zmian.
+              </p>
+            </div>
+          )}
           {g.title.startsWith("Google Calendar") && (
             <>
               <label className="flex items-center gap-3 mb-4">

@@ -11,6 +11,8 @@ import HtmlLang from "@/components/site/HtmlLang";
 import CookieBanner from "@/components/site/CookieBanner";
 import JsonLd from "@/components/site/JsonLd";
 import SitePopup from "@/components/site/SitePopup";
+import ClosedPage from "@/components/site/ClosedPage";
+import { getSession, isManager } from "@/lib/auth";
 
 // Renderowanie na żądanie — strona pobiera treści z bazy w czasie żądania,
 // dzięki czemu build (np. na Vercel) nie wymaga połączenia z bazą.
@@ -33,6 +35,25 @@ export default async function LocaleLayout({
   const settings =
     (await prisma.siteSettings.findUnique({ where: { id: "main" } })) ?? null;
 
+  // Tryb przerwy: odwiedzający widzą WYŁĄCZNIE komunikat (żadnych podstron/formularzy).
+  // Zalogowany zarząd widzi normalną stronę, żeby mógł ją podejrzeć i wyłączyć tryb.
+  const closed = !!settings?.closedMode;
+  let staffPreview = false;
+  if (closed) {
+    const session = await getSession();
+    staffPreview = !!session && isManager(session.role);
+    if (!staffPreview) {
+      return (
+        <ClosedPage
+          locale={locale}
+          title={pick(settings, "closedTitle", locale)}
+          text={pick(settings, "closedText", locale)}
+          logoUrl={settings?.logoUrl}
+        />
+      );
+    }
+  }
+
   const phone = settings?.phone ?? "+48 571 080 192";
   const email = settings?.email ?? "artsmysterium@gmail.com";
   const whatsapp = settings?.whatsapp ?? "48571080192";
@@ -40,6 +61,15 @@ export default async function LocaleLayout({
 
   return (
     <>
+      {staffPreview && (
+        <a
+          href="/admin/settings"
+          className="fixed bottom-4 left-4 z-[99999] no-underline font-serif text-[11px] tracking-[1px] px-4 py-3 rounded"
+          style={{ background: "#7f1d1d", color: "#fff", boxShadow: "0 4px 20px rgba(0,0,0,.5)" }}
+        >
+          🔒 Tryb przerwy WŁĄCZONY — odwiedzający widzą tylko komunikat. Kliknij, by wyłączyć.
+        </a>
+      )}
       <HtmlLang locale={locale} />
       <Splash label={t.splash} />
       <SiteFX />

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { paymentSettings, startCheckout, resolveOrigin } from "@/lib/payments";
+import { closedGuard } from "@/lib/closed";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,8 @@ const schema = z.object({
 
 // Publiczny zakup bonu online.
 export async function POST(req: NextRequest) {
+  const closed = await closedGuard();
+  if (closed) return closed;
   const cfg = await paymentSettings();
   if (!cfg.enabled || !cfg.voucherSale) return NextResponse.json({ error: "Sprzedaż bonów online jest wyłączona" }, { status: 400 });
   const parsed = schema.safeParse(await req.json().catch(() => ({})));

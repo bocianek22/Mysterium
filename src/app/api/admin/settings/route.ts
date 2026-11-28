@@ -5,6 +5,11 @@ import { logAudit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 
 const schema = z.object({
+  closedMode: z.coerce.boolean().optional(),
+  closedTitlePl: z.string().optional(),
+  closedTitleEn: z.string().optional(),
+  closedTextPl: z.string().optional(),
+  closedTextEn: z.string().optional(),
   logoUrl: z.string().optional().nullable(),
   addressPl: z.string().optional(),
   addressEn: z.string().optional(),

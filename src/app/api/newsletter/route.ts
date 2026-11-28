@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { normEmail } from "@/lib/customers";
 import { sendMail } from "@/lib/notify";
+import { closedGuard } from "@/lib/closed";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,8 @@ function welcomeHtml(code: string, pct: number) {
 }
 
 export async function POST(req: NextRequest) {
+  const closed = await closedGuard();
+  if (closed) return closed;
   const parsed = schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Nieprawidłowe dane" }, { status: 400 });
   const email = normEmail(parsed.data.email);
