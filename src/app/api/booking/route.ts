@@ -10,6 +10,7 @@ import { siteUrl } from "@/lib/seo";
 import { startCheckout, resolveOrigin, paymentSettings } from "@/lib/payments";
 import { parsePricing, estimatePrice, applyDiscount } from "@/lib/pricing";
 import { pushEventToGoogle, roomColorId, googleEventDescription } from "@/lib/google";
+import { closedGuard } from "@/lib/closed";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,8 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const closed = await closedGuard();
+  if (closed) return closed;
   const settings = await prisma.siteSettings.findUnique({ where: { id: "main" } });
   if (!settings?.ownBookingEnabled) return NextResponse.json({ error: "Rezerwacja online jest wyłączona" }, { status: 400 });
 

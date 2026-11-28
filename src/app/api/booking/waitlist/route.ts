@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { closedGuard } from "@/lib/closed";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,8 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const closed = await closedGuard();
+  if (closed) return closed;
   const parsed = schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Podaj poprawny e-mail" }, { status: 400 });
   const d = parsed.data;

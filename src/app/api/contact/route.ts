@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { notify } from "@/lib/notify";
+import { closedGuard } from "@/lib/closed";
 
 const schema = z.object({
   name: z.string().min(1).max(200),
@@ -14,6 +15,8 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const closed = await closedGuard();
+  if (closed) return closed;
   try {
     const body = await req.json();
     const parsed = schema.safeParse(body);

@@ -4,12 +4,15 @@ import { prisma } from "@/lib/prisma";
 import { signCustomerToken } from "@/lib/customerToken";
 import { sendMail } from "@/lib/notify";
 import { siteUrl } from "@/lib/seo";
+import { closedGuard } from "@/lib/closed";
 
 export const dynamic = "force-dynamic";
 
 const schema = z.object({ email: z.string().email(), locale: z.enum(["pl", "en"]).optional() });
 
 export async function POST(req: NextRequest) {
+  const closed = await closedGuard();
+  if (closed) return closed;
   const parsed = schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ ok: true }); // bez ujawniania
   const email = parsed.data.email.trim().toLowerCase();

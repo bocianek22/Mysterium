@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { freeSlots, parseHours } from "@/lib/slots";
+import { closedGuard } from "@/lib/closed";
 
 export const dynamic = "force-dynamic";
 
 // Publiczne: wolne sloty dla wybranego pokoju (własny system rezerwacji).
 export async function GET(req: NextRequest) {
+  const closed = await closedGuard();
+  if (closed) return closed;
   const settings = await prisma.siteSettings.findUnique({ where: { id: "main" } });
   if (!settings?.ownBookingEnabled) return NextResponse.json({ error: "Rezerwacja online wyłączona" }, { status: 400 });
 
